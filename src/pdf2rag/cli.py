@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from .reader import ReadConfig, read_pdf_text, read_pdf_structured
+from .reader import ReadConfig, read_pdf_text, read_pdf_structured, read_pdf_final_content
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -33,6 +33,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--semantic-only", action="store_true",
         help="Output only semantic content (only with --structured)"
     )
+    parser.add_argument(
+        "--final-content", action="store_true",
+        help="Output with finalContent field and trace array (semantic content merged)"
+    )
+    parser.add_argument(
+        "--no-separation", action="store_true",
+        help="Disable semantic/metadata separation (include all content as semantic)"
+    )
     return parser
 
 
@@ -43,9 +51,15 @@ def main(argv: list[str] | None = None) -> int:
         max_pages=args.max_pages,
         strip_whitespace=not args.no_strip,
         join_with=args.join_with,
+        separate_metadata=not args.no_separation,
+        conservative_separation=not args.no_separation,
     )
     
-    if args.structured:
+    if args.final_content:
+        # Final content format with trace and data
+        result = read_pdf_final_content(Path(args.path), cfg)
+        json.dump(result, sys.stdout, indent=2, ensure_ascii=False)
+    elif args.structured:
         chunks = read_pdf_structured(Path(args.path), cfg)
         
         if args.semantic_only:

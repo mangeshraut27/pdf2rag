@@ -31,6 +31,25 @@ for chunk in chunks:
     print(f"Content: {chunk.content[:100]}...")
 ```
 
+Final content format with merged semantic content:
+```python
+from pdf2rag import read_pdf_final_content, ReadConfig
+
+# Extract with finalContent field and trace array
+result = read_pdf_final_content("sample.pdf", ReadConfig(max_pages=5))
+
+print(f"Final content length: {len(result['data'])}")
+print(f"Trace items: {len(result['trace'])}")
+print(f"Content preview: {result['data'][:200]}...")
+
+# Complete content (no separation) - includes all text
+result = read_pdf_final_content("sample.pdf", ReadConfig(
+    max_pages=5, 
+    separate_metadata=False
+))
+print(f"Complete content length: {len(result['data'])}")
+```
+
 ### CLI
 
 Simple text extraction:
@@ -48,6 +67,12 @@ pdf2rag sample.pdf --structured --json --max-pages 2
 
 # Only semantic content (no headers/footers)
 pdf2rag sample.pdf --structured --semantic-only --max-pages 2
+
+# Final content format with merged semantic content
+pdf2rag sample.pdf --final-content --max-pages 2
+
+# Complete content (no separation) - includes all text
+pdf2rag sample.pdf --final-content --no-separation --max-pages 2
 ```
 
 ## Features
@@ -59,8 +84,9 @@ pdf2rag sample.pdf --structured --semantic-only --max-pages 2
 - **Minimal Dependencies**: Uses only pypdf for PDF processing
 - **RAG-Optimized**: Clean semantic content perfect for vector embeddings
 
-## Output Format
+## Output Formats
 
+### Structured Format (chunks)
 Each chunk contains:
 ```json
 {
@@ -70,6 +96,24 @@ Each chunk contains:
     "source": "report.pdf",
     "type": "semantic"  // or "metadata"
   }
+}
+```
+
+### Final Content Format
+Merged semantic content with trace:
+```json
+{
+  "trace": [
+    {
+      "content": "Page content...",
+      "metadata": {
+        "page": 1,
+        "source": "report.pdf",
+        "type": "semantic"
+      }
+    }
+  ],
+  "data": "Combined semantic content from all pages..."
 }
 ```
 
